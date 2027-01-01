@@ -1,9 +1,8 @@
 import json
-from datetime import datetime, timedelta, timezone
 import requests
 from bildirim import gonder
 from tmdb import platformlar
-from veritabani import ayar_yaz, calistir
+from veritabani import ayar_yaz, calistir, turkiye_saati
 
 def kontrol():
     """Takip edilen her yapımı bir kez sorar, yeni platform varsa takip edenlere haber verir.
@@ -35,8 +34,7 @@ def kontrol():
                 calistir("UPDATE takip SET bilgi = ? WHERE id = ?",
                          (json.dumps(yapim, ensure_ascii=False), t["id"]))
     telefona_gonder()
-    turkiye = datetime.now(timezone(timedelta(hours=3)))
-    ayar_yaz("son_kontrol", turkiye.strftime("%d.%m.%Y %H:%M"))
+    ayar_yaz("son_kontrol", turkiye_saati())
     return yeni_bildirim, hata
 
 def telefona_gonder():

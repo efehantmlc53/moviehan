@@ -32,5 +32,6 @@ python app.py
 ## Sürümler
 
 - **1.0**: Sitenin ilk yayınlanan hâli
+- **1.1**: Akıcı ana sayfa, filmin üstünde takip düğmesi, düzeltilen afiş, tıklanabilir platformlar, otomatik yenilenen film ve dizi listeleri
 
 Platform verisi: JustWatch. Film ve dizi bilgisi: TMDB. Bu site TMDB API'sini kullanır, TMDB tarafından onaylanmamıştır.

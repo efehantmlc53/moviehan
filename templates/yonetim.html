@@ -23,7 +23,13 @@
   </section>
 
   <section>
-    <h2 class="baslik">Vitrin</h2>
+    <h2 class="baslik">Otomatik güncelleme</h2>
+    <p class="aciklama">Gelecek film ve diziler 6 saatte bir kendiliğinden yenilenir. Şu an {{ otomatik_sayi }} yapım var. Son yenileme: {{ otomatik_son or "henüz yapılmadı" }}</p>
+    <form method="post" action="/yonetim/yakinda"><button>Şimdi yenile</button></form>
+  </section>
+
+  <section>
+    <h2 class="baslik">Elle eklenen vitrin filmleri</h2>
     {% for f in vitrin | sort(attribute="tarih") %}
       <div class="satir">
         <div class="genis">{{ f.ad }}<small>{{ f.platform }} · {{ f.tarih[8:10] }}.{{ f.tarih[5:7] }}.{{ f.tarih[:4] }}{{ " · tarihi geçti, sitede görünmüyor" if f.tarih < bugun }}</small></div>

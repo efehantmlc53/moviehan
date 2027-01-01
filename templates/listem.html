@@ -10,7 +10,7 @@
         <article>
           {{ p.kart(anahtar, y) }}
           {% for ad in y.platformlar %}
-            <span class="etiket">{{ ad }}</span>
+            <a class="etiket platform" href="{{ platform_adresi(ad, y) }}" target="_blank" rel="noopener">{{ ad }}</a>
           {% else %}
             <span class="etiket bekliyor">Bekleniyor</span>
           {% endfor %}

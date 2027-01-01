@@ -3,16 +3,20 @@
 {% block icerik %}
 {% import "parcalar.html" as p with context %}
 {% if yakinda %}
-  <div class="vitrin">
+  <div class="vitrin" aria-label="Yakında platformlara gelecekler">
     {% for f in yakinda %}
-      <div class="slayt {{ 'aktif' if loop.first }}" {% if f.gorsel %}style="background-image: url('https://image.tmdb.org/t/p/original{{ f.gorsel }}')"{% endif %}>
-        <span class="etiket">{{ f.platform }}</span>
-        <h2><a href="/yapim/film-{{ f.id }}">{{ f.ad }}</a></h2>
-        <p>{{ f.gun }} tarihinde geliyor</p>
-        <div class="dugmeler">
-          {{ p.takip_dugmesi("film", f.id) }}
-          <a class="dugme cam" href="/yapim/film-{{ f.id }}">Detaylar</a>
-          <a class="kaynak" href="{{ f.kaynak }}" target="_blank" rel="noopener">Resmî duyuru</a>
+      <div class="slayt {{ 'aktif' if loop.first }}">
+        {% if f.gorsel %}<img class="slayt-gorsel" src="https://image.tmdb.org/t/p/w1280{{ f.gorsel }}" srcset="https://image.tmdb.org/t/p/w1280{{ f.gorsel }} 1280w, https://image.tmdb.org/t/p/original{{ f.gorsel }} 3840w" sizes="100vw" alt="" {{ 'fetchpriority="high"' | safe if loop.first else 'loading="lazy"' | safe }}>{% endif %}
+        <div class="slayt-yazi">
+          <span class="etiket">{{ f.platform }}</span>
+          <h2><a href="/yapim/{{ f.tur }}-{{ f.id }}">{{ f.ad }}</a></h2>
+          <p>{{ f.gun }} tarihinde geliyor</p>
+          <div class="dugmeler">
+            {{ p.takip_dugmesi(f.tur, f.id, f.ad) }}
+            <a class="dugme cam" href="/yapim/{{ f.tur }}-{{ f.id }}">Detaylar</a>
+            {% if f.kaynak %}<a class="kaynak" href="{{ f.kaynak }}" target="_blank" rel="noopener">Resmî duyuru</a>
+            {% else %}<span class="kaynak">Tarih kaynağı: TMDB</span>{% endif %}
+          </div>
         </div>
       </div>
     {% endfor %}
@@ -20,7 +24,7 @@
 {% endif %}
 <main>
   {% for baslik, adres, yapimlar in bolumler if yapimlar %}
-    <section>
+    <section class="bolum-sira">
       <h2 class="baslik">{{ baslik }}{% if adres %} <a class="tumu" href="{{ adres }}">Tümünü gör</a>{% endif %}</h2>
       {{ p.kartlar(yapimlar, "sira") }}
     </section>

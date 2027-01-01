@@ -9,8 +9,12 @@ ADRES = "https://api.themoviedb.org/3"
 BASLIK = {"Authorization": f"Bearer {os.getenv('TMDB_TOKEN')}"}
 YOL = {"film": "movie", "dizi": "tv"}
 
+# Bağlantıyı açık tutar, art arda sorular daha hızlı yanıtlanır.
+OTURUM = requests.Session()
+OTURUM.mount("https://", requests.adapters.HTTPAdapter(max_retries=1))
+
 def getir(yol, **ayarlar):
-    cevap = requests.get(ADRES + yol, headers=BASLIK, params=ayarlar, timeout=10)
+    cevap = OTURUM.get(ADRES + yol, headers=BASLIK, params=ayarlar, timeout=10)
     cevap.raise_for_status()
     return cevap.json()
 
@@ -22,9 +26,14 @@ def getir_sakla(yol, **ayarlar):
     kayit = ONBELLEK.get(anahtar)
     if kayit and time.time() - kayit[0] < 3600:
         return kayit[1]
+    try:
+        veri = getir(yol, **ayarlar)
+    except requests.RequestException:
+        if kayit:
+            return kayit[1]  # TMDB'ye ulaşılamazsa son bilinen liste gösterilir.
+        raise
     if len(ONBELLEK) > 300:
         ONBELLEK.clear()
-    veri = getir(yol, **ayarlar)
     ONBELLEK[anahtar] = (time.time(), veri)
     return veri
 
@@ -35,6 +44,7 @@ def duzenle(y, tur):
         "tur": tur,
         "ad": y.get("title") or y.get("name"),
         "yil": tarih[:4],
+        "tarih": tarih,
         "afis": y.get("poster_path"),
         "genis": y.get("backdrop_path"),
     }
@@ -49,6 +59,31 @@ def ara(ad):
 
 def liste_getir(yol, tur):
     return [duzenle(y, tur) for y in getir_sakla(yol, language="tr-TR", region="TR")["results"]]
+
+def yakinda_sinemada():
+    """Türkiye'de henüz vizyona girmemiş filmler, en yakın tarih önce."""
+    bugun = date.today().isoformat()
+    filmler = [f for f in liste_getir("/movie/upcoming", "film") if f["tarih"] > bugun]
+    for f in filmler:
+        f["sinemada"] = True
+    return sorted(filmler, key=lambda f: f["tarih"])
+
+# Türkiye'de abonelikle izlenen büyük platformların adları.
+BUYUK_PLATFORMLAR = ("netflix", "amazon prime video", "prime video", "disney plus", "disney+",
+                     "hbo max", "apple tv", "apple tv+", "apple tv plus", "mubi", "tv+")
+
+def platformda_yeni(tur):
+    """Büyük platformlarda şu an izlenebilen en yeni yapımlar."""
+    yol = YOL[tur]
+    hepsi = getir_sakla(f"/watch/providers/{yol}", watch_region="TR")["results"]
+    numaralar = [str(p["provider_id"]) for p in hepsi if p["provider_name"].lower() in BUYUK_PLATFORMLAR]
+    if not numaralar:
+        return []
+    tarih = "primary_release_date" if tur == "film" else "first_air_date"
+    veri = getir_sakla(f"/discover/{yol}", language="tr-TR", watch_region="TR",
+                       with_watch_providers="|".join(numaralar), with_watch_monetization_types="flatrate",
+                       sort_by=f"{tarih}.desc", **{f"{tarih}.lte": date.today().isoformat(), "vote_count.gte": 5})
+    return [duzenle(y, tur) for y in veri["results"]]
 
 def kategoriler(tur):
     return getir_sakla(f"/genre/{YOL[tur]}/list", language="tr-TR")["genres"]

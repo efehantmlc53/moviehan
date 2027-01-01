@@ -3,7 +3,7 @@
 {% block sinif %}detay-sayfa{% endblock %}
 {% block icerik %}
   <main class="detay">
-    {% if y.gorsel %}<div class="detay-gorsel" style="background-image: url('https://image.tmdb.org/t/p/original{{ y.gorsel }}')"></div>{% endif %}
+    {% if y.gorsel %}<div class="detay-gorsel"><img src="https://image.tmdb.org/t/p/w1280{{ y.gorsel }}" srcset="https://image.tmdb.org/t/p/w1280{{ y.gorsel }} 1280w, https://image.tmdb.org/t/p/original{{ y.gorsel }} 3840w" sizes="75vw" alt=""></div>{% endif %}
     <div class="detay-yan">
       {% if y.afis %}
         <img class="afis" src="https://image.tmdb.org/t/p/w500{{ y.afis }}" alt="{{ y.ad }} afişi">
@@ -26,7 +26,7 @@
       <div class="bolum">
         <h2>Abonelikle nerede izlenir?</h2>
         {% for p in y.platformlar %}
-          <span class="etiket">{{ p }}</span>
+          <a class="etiket platform" href="{{ platform_adresi(p, y) }}" target="_blank" rel="noopener">{{ p }}</a>
         {% else %}
           <span class="etiket bekliyor">Henüz bir platformda görünmüyor</span>
         {% endfor %}
@@ -35,7 +35,7 @@
       {% if y.kiralik %}
         <div class="bolum">
           <h2>Kirala ya da satın al</h2>
-          {% for p in y.kiralik %}<span class="etiket bekliyor">{{ p }}</span>{% endfor %}
+          {% for p in y.kiralik %}<a class="etiket bekliyor platform" href="{{ platform_adresi(p, y) }}" target="_blank" rel="noopener">{{ p }}</a>{% endfor %}
         </div>
       {% endif %}
 

@@ -12,11 +12,13 @@ import takip
 import veritabani as vt
 import yakinda
 from bildirim import gonder
+from platform_linkleri import platform_adresi
 from flask import (Flask, abort, flash, g, jsonify, redirect, render_template,
                    request, session)
 from werkzeug.security import check_password_hash, generate_password_hash
 from tmdb import (YOL, ara, bilgi, detay, kategoriler, kesfet, liste_getir,
-                  getir, onerilenler, platformlar)
+                  getir, onerilenler, platformda_yeni, platformlar,
+                  yakinda_sinemada)
 
 def gizli_anahtar():
     """Oturumları imzalayan anahtar. İlk çalıştırmada kendiliğinden oluşur."""
@@ -29,6 +31,8 @@ def gizli_anahtar():
         return f.read().strip()
 
 app = Flask(__name__)
+app.jinja_env.globals["platform_adresi"] = platform_adresi
+app.jinja_env.filters["gun"] = yakinda.gun_yaz
 app.secret_key = gizli_anahtar()
 app.config.update(SESSION_COOKIE_SAMESITE="Lax", PERMANENT_SESSION_LIFETIME=timedelta(days=30),
                   SESSION_COOKIE_SECURE=os.getenv("MOVIEHAN_YAYIN") == "1")
@@ -275,6 +279,21 @@ def kontrol_anahtari():
         vt.ayar_yaz("kontrol_anahtari", anahtar)
     return anahtar
 
+def yakinda_yenile():
+    """Gelecek yapımları yeniler. Kaç yapım bulunduğunu, hata olduysa None döndürür."""
+    try:
+        return yakinda.yenile()
+    except (requests.RequestException, OSError, KeyError, ValueError) as hata:
+        app.logger.error("Yakında listesi yenilenemedi: %s", type(hata).__name__)
+        return None
+
+@app.after_request
+def kendini_guncelle(cevap):
+    """Liste eskidiyse sayfa ziyaretçiye gönderildikten sonra yenilenir, kimse beklemez."""
+    if request.endpoint == "anasayfa" and yakinda.zamani_geldi():
+        cevap.call_on_close(yakinda_yenile)
+    return cevap
+
 @app.route("/kontrol/<anahtar>")
 def otomatik_kontrol(anahtar):
     """Zamanlayıcı bu gizli adresi açar. 10 dakikada birden sık çalışmaz."""
@@ -283,6 +302,7 @@ def otomatik_kontrol(anahtar):
     if time.time() - float(vt.ayar_oku("otomatik_zaman") or 0) < 600:
         return "Az önce kontrol edildi."
     vt.ayar_yaz("otomatik_zaman", str(time.time()))
+    yakinda_yenile()
     yeni, hata = takip.kontrol()
     return f"Tamam. {yeni} yeni bildirim, {hata} hata."
 
@@ -300,6 +320,8 @@ def yonetim():
         uyeler=vt.uyeler(),
         populer=vt.en_cok_takip(),
         son_kontrol=vt.ayar_oku("son_kontrol"),
+        otomatik_sayi=len(yakinda.oku(yakinda.OTOMATIK)),
+        otomatik_son=vt.ayar_oku("yakinda_son"),
         kontrol_adresi=request.url_root + "kontrol/" + kontrol_anahtari(),
     )
 
@@ -333,6 +355,13 @@ def vitrin_sil(film_id):
     flash("Vitrinden kaldırıldı.")
     return redirect("/yonetim")
 
+@app.post("/yonetim/yakinda")
+@yonetici_gerekli
+def simdi_yenile():
+    sayi = yakinda_yenile()
+    flash("TMDB'ye ulaşılamadı, eski liste duruyor." if sayi is None else f"Liste yenilendi. {sayi} yapım bulundu.")
+    return redirect("/yonetim")
+
 @app.post("/yonetim/kontrol")
 @yonetici_gerekli
 def simdi_kontrol():
@@ -362,17 +391,21 @@ def anasayfa():
     aranan = request.args.get("q", "").strip()
     if aranan:
         return render_template("arama.html", aranan=aranan, sonuclar=ara(aranan))
+    gelecekler = yakinda.gelecekler()
     bolumler = [
+        ("Yakında platformlarda", None, gelecekler),
+        ("Platformlardaki yeni filmler", "/filmler?sirala=yeni", platformda_yeni("film")),
+        ("Platformlardaki yeni diziler", "/diziler?sirala=yeni", platformda_yeni("dizi")),
         ("Bu hafta öne çıkan filmler", "/filmler", liste_getir("/trending/movie/week", "film")),
         ("Bu hafta öne çıkan diziler", "/diziler", liste_getir("/trending/tv/week", "dizi")),
         ("Vizyondakiler", None, liste_getir("/movie/now_playing", "film")),
         ("Listene göre önerilenler", None, onerilenler(g.liste)),
-        ("Yakında sinemalarda", None, liste_getir("/movie/upcoming", "film")),
+        ("Yakında sinemalarda", None, yakinda_sinemada()),
     ]
     return render_template(
         "index.html",
         bolumler=bolumler,
-        yakinda=yakinda.gelecekler(),
+        yakinda=gelecekler[:8],
     )
 
 def katalog(tur, baslik, adres):
@@ -421,21 +454,29 @@ def yapim_sayfasi(tur, yapim_id):
         abort(404)
     return render_template("detay.html", y=detay(tur, yapim_id))
 
+def takip_cevabi(takipte):
+    """Düğmeye sayfa yenilenmeden basıldıysa kısa cevap, yoksa eski sayfa döner."""
+    if request.headers.get("X-Istek") == "hizli":
+        return jsonify(takipte=takipte, sayi=len(vt.liste_oku(g.uye["id"])))
+    return redirect(request.referrer or "/")
+
 @app.post("/takip/<tur>/<int:yapim_id>")
 def takip_et(tur, yapim_id):
     if tur not in YOL:
         abort(404)
     if not g.uye:
         session["bekleyen"] = f"{tur}-{yapim_id}"
+        if request.headers.get("X-Istek") == "hizli":
+            return jsonify(giris="/giris"), 401
         return redirect("/giris")
     takibe_al(g.uye["id"], tur, yapim_id)
-    return redirect(request.referrer or "/")
+    return takip_cevabi(True)
 
 @app.post("/birak/<anahtar>")
 @giris_gerekli
 def birak(anahtar):
     vt.takip_sil(g.uye["id"], anahtar)
-    return redirect(request.referrer or "/")
+    return takip_cevabi(False)
 
 # --- Hatalar ---
 

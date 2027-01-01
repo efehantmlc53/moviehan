@@ -12,3 +12,4 @@ liste.json
 __pycache__/
 *.pyc
 .DS_Store
+yakinda_otomatik.json*

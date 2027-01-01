@@ -1,6 +1,7 @@
 import json
 import os
 import sqlite3
+from datetime import datetime, timedelta, timezone
 
 KLASOR = os.path.dirname(os.path.abspath(__file__))
 DOSYA = os.path.join(KLASOR, "moviehan.db")
@@ -54,6 +55,9 @@ def kur():
             db.execute(f"ALTER TABLE kullanici ADD COLUMN {ad} {tur}")
     db.commit()
     db.close()
+
+def turkiye_saati():
+    return datetime.now(timezone(timedelta(hours=3))).strftime("%d.%m.%Y %H:%M")
 
 def tek(sorgu, degerler=()):
     satirlar = calistir(sorgu, degerler)

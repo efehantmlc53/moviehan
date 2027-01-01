@@ -1,34 +1,45 @@
-{% macro kart(anahtar, y, yatay=false) %}
-  <a class="kart" href="/yapim/{{ anahtar }}">
-    {% if yatay %}
-      {% if y.genis or y.afis %}
-        <img class="afis genis" src="https://image.tmdb.org/t/p/{{ "w780" if y.genis else "w500" }}{{ y.genis or y.afis }}" alt="" loading="lazy">
-      {% else %}
-        <div class="afis genis"></div>
-      {% endif %}
-    {% elif y.afis %}
-      <img class="afis" src="https://image.tmdb.org/t/p/w342{{ y.afis }}" alt="" loading="lazy">
-    {% else %}
-      <div class="afis"></div>
-    {% endif %}
-    <h2>{{ y.ad }} <span>{{ y.yil }}{{ " · Dizi" if y.tur == "dizi" }}</span></h2>
-  </a>
+{% macro resim(y, yatay=false) %}
+  {% if yatay and (y.genis or y.afis) %}
+    <img class="afis genis" src="https://image.tmdb.org/t/p/{{ "w780" if y.genis else "w500" }}{{ y.genis or y.afis }}" alt="" loading="lazy">
+  {% elif not yatay and y.afis %}
+    <img class="afis" src="https://image.tmdb.org/t/p/w342{{ y.afis }}" alt="" loading="lazy">
+  {% else %}
+    <div class="afis {{ "genis" if yatay }}"></div>
+  {% endif %}
 {% endmacro %}
 
-{% macro takip_dugmesi(tur, id) %}
-  {% if tur ~ "-" ~ id in liste %}
-    <span class="etiket bekliyor">Listende</span>
-  {% else %}
-    <form method="post" action="/takip/{{ tur }}/{{ id }}"><button>Takip et</button></form>
-  {% endif %}
+{% macro baslik(y) %}<h2>{{ y.ad }} <span>{{ y.yil }}{{ " · Dizi" if y.tur == "dizi" and y.yil }}</span></h2>{% endmacro %}
+
+{% macro kart(anahtar, y) %}
+  <a class="kart" href="/yapim/{{ anahtar }}">{{ resim(y) }}{{ baslik(y) }}</a>
+{% endmacro %}
+
+{# Takipte değilken "Takip et" yazar, takipteyken beyaz tike dönüşür. #}
+{% macro takip_dugmesi(tur, id, ad, sinif="") %}
+  {% set anahtar = tur ~ "-" ~ id %}
+  {% set takipte = anahtar in liste %}
+  <form class="takip {{ sinif }} {{ "takipte" if takipte }}" method="post" data-yapim="{{ anahtar }}"
+        action="{{ "/birak/" ~ anahtar if takipte else "/takip/" ~ tur ~ "/" ~ id }}">
+    <button aria-label="{{ ad }}: {{ "takipten çık" if takipte else "takip et" }}" data-ad="{{ ad }}">
+      <span class="takip-yazi">Takip et</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+    </button>
+  </form>
 {% endmacro %}
 
 {% macro kartlar(yapimlar, duzen) %}
   <div class="{{ duzen }}">
     {% for y in yapimlar %}
-      <article>
-        {{ kart(y.tur ~ "-" ~ y.id, y, duzen == "sira") }}
-        {{ takip_dugmesi(y.tur, y.id) }}
+      <article class="yapim">
+        <div class="kapak">
+          <a href="/yapim/{{ y.tur }}-{{ y.id }}" tabindex="-1" aria-hidden="true">{{ resim(y, duzen == "sira") }}</a>
+          {{ takip_dugmesi(y.tur, y.id, y.ad, "hizli") }}
+        </div>
+        <a class="kart" href="/yapim/{{ y.tur }}-{{ y.id }}">
+          {{ baslik(y) }}
+          {% if y.platform %}<p class="tarih">{{ y.gun }} · {{ y.platform }}</p>
+          {% elif y.sinemada %}<p class="tarih">{{ y.tarih | gun }} · Sinemada</p>{% endif %}
+        </a>
       </article>
     {% endfor %}
   </div>
