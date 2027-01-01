@@ -1,0 +1,29 @@
+{% extends "taban.html" %}
+{% block sinif %}{{ "ana-sayfa" if yakinda }}{% endblock %}
+{% block icerik %}
+{% import "parcalar.html" as p with context %}
+{% if yakinda %}
+  <div class="vitrin">
+    {% for f in yakinda %}
+      <div class="slayt {{ 'aktif' if loop.first }}" {% if f.gorsel %}style="background-image: url('https://image.tmdb.org/t/p/original{{ f.gorsel }}')"{% endif %}>
+        <span class="etiket">{{ f.platform }}</span>
+        <h2><a href="/yapim/film-{{ f.id }}">{{ f.ad }}</a></h2>
+        <p>{{ f.gun }} tarihinde geliyor</p>
+        <div class="dugmeler">
+          {{ p.takip_dugmesi("film", f.id) }}
+          <a class="dugme cam" href="/yapim/film-{{ f.id }}">Detaylar</a>
+          <a class="kaynak" href="{{ f.kaynak }}" target="_blank" rel="noopener">Resmî duyuru</a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+<main>
+  {% for baslik, adres, yapimlar in bolumler if yapimlar %}
+    <section>
+      <h2 class="baslik">{{ baslik }}{% if adres %} <a class="tumu" href="{{ adres }}">Tümünü gör</a>{% endif %}</h2>
+      {{ p.kartlar(yapimlar, "sira") }}
+    </section>
+  {% endfor %}
+</main>
+{% endblock %}

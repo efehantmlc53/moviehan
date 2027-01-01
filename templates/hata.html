@@ -1,0 +1,9 @@
+{% extends "taban.html" %}
+{% block baslik %}{{ baslik }} | MovieHan{% endblock %}
+{% block icerik %}
+<main class="dar">
+  <h1 class="baslik buyuk">{{ baslik }}</h1>
+  <p class="aciklama">{{ mesaj }}</p>
+  <a class="dugme" href="/">Ana sayfaya dön</a>
+</main>
+{% endblock %}

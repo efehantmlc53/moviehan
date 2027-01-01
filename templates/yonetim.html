@@ -1,0 +1,90 @@
+{% extends "taban.html" %}
+{% block baslik %}Yönetim | MovieHan{% endblock %}
+{% block icerik %}
+<main class="genis-sayfa">
+  <h1 class="baslik buyuk">Yönetim paneli</h1>
+
+  <div class="kutular">
+    <div class="kutu"><b>{{ uyeler | length }}</b>üye</div>
+    <div class="kutu"><b>{{ uyeler | sum(attribute="takip") }}</b>takip</div>
+    <div class="kutu"><b>{{ vitrin | length }}</b>vitrin filmi</div>
+  </div>
+
+  <div class="paneller">
+  <section>
+    <h2 class="baslik">Platform kontrolü</h2>
+    <p class="aciklama">Son kontrol: {{ son_kontrol or "henüz yapılmadı" }}</p>
+    <form method="post" action="/yonetim/kontrol"><button>Şimdi kontrol et</button></form>
+    <details class="gizli">
+      <summary>Otomatik kontrol adresi</summary>
+      <p class="aciklama">Zamanlayıcıya bu adresi yaz. Gizlidir, kimseyle paylaşma.</p>
+      <code>{{ kontrol_adresi }}</code>
+    </details>
+  </section>
+
+  <section>
+    <h2 class="baslik">Vitrin</h2>
+    {% for f in vitrin | sort(attribute="tarih") %}
+      <div class="satir">
+        <div class="genis">{{ f.ad }}<small>{{ f.platform }} · {{ f.tarih[8:10] }}.{{ f.tarih[5:7] }}.{{ f.tarih[:4] }}{{ " · tarihi geçti, sitede görünmüyor" if f.tarih < bugun }}</small></div>
+        <a href="{{ f.kaynak }}" target="_blank" rel="noopener">Duyuru</a>
+        <form method="post" action="/yonetim/vitrin/{{ f.id }}/sil"><button class="ikinci">Kaldır</button></form>
+      </div>
+    {% else %}
+      <p>Vitrin boş.</p>
+    {% endfor %}
+  </section>
+
+  <section id="ekle">
+    <h2 class="baslik">Vitrine film ekle</h2>
+    <form class="form" action="/yonetim#ekle">
+      <label for="film">Önce filmi bul</label>
+      <input id="film" name="film" value="{{ film }}" required>
+      <button class="ikinci">Bul</button>
+    </form>
+    {% if film and not sonuclar %}<p>Film bulunamadı.</p>{% endif %}
+    {% if sonuclar %}
+      <form class="form" method="post" action="/yonetim/vitrin">
+        {% for y in sonuclar %}
+          <label class="film-sec">
+            <input type="radio" name="film_id" value="{{ y.id }}" required>
+            {% if y.afis %}<img src="https://image.tmdb.org/t/p/w92{{ y.afis }}" alt="">{% endif %}
+            {{ y.ad }} {{ y.yil }}
+          </label>
+        {% endfor %}
+        <label for="platform">Platform</label>
+        <input id="platform" name="platform" list="platformlar" required>
+        <datalist id="platformlar">{% for p in ["Netflix", "Disney+", "HBO Max", "Prime Video", "TV+"] %}<option value="{{ p }}">{% endfor %}</datalist>
+        <label for="tarih">Türkiye'ye geliş tarihi</label>
+        <input id="tarih" name="tarih" type="date" min="{{ bugun }}" required>
+        <label for="kaynak">Resmî duyuru linki</label>
+        <input id="kaynak" name="kaynak" type="url" placeholder="https://" required>
+        <button>Vitrine ekle</button>
+      </form>
+    {% endif %}
+  </section>
+
+  <section>
+    <h2 class="baslik">En çok takip edilenler</h2>
+    {% for anahtar, ad, sayi in populer %}
+      <div class="satir"><a class="genis" href="/yapim/{{ anahtar }}">{{ ad }}</a><span>{{ sayi }} kişi</span></div>
+    {% else %}
+      <p>Henüz takip edilen yapım yok.</p>
+    {% endfor %}
+  </section>
+
+  <section>
+    <h2 class="baslik">Üyeler</h2>
+    {% for u in uyeler %}
+      <div class="satir">
+        <div class="genis">{{ u.ad }}<small>{{ u.takip }} takip{{ " · yönetici" if u.yonetici }}</small></div>
+        {% if not u.yonetici %}
+          <form method="post" action="/yonetim/uye/{{ u.id }}/sifre" onsubmit="return confirm('Bu üyenin şifresi değişecek. Devam edilsin mi?')"><button class="ikinci">Geçici şifre ver</button></form>
+          <form method="post" action="/yonetim/uye/{{ u.id }}/sil" onsubmit="return confirm('Üye ve listesi kalıcı olarak silinecek. Emin misin?')"><button class="ikinci">Sil</button></form>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </section>
+  </div>
+</main>
+{% endblock %}

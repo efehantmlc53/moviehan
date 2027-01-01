@@ -1,0 +1,14 @@
+# Gizli bilgiler: GitHub'a asla yüklenmez
+.env
+gizli_anahtar.txt
+
+# Üye bilgileri ve kişisel liste
+*.db
+*.db-journal
+liste.json
+
+# Bilgisayarın kendi oluşturduğu dosyalar
+.venv/
+__pycache__/
+*.pyc
+.DS_Store

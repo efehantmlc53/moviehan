@@ -1,0 +1,12 @@
+{% extends "taban.html" %}
+{% block baslik %}Bildirimler | MovieHan{% endblock %}
+{% block icerik %}
+<main class="dar">
+  <h1 class="baslik buyuk">Bildirimler</h1>
+  {% for b in kayitlar %}
+    <a class="bildirim {{ 'yeni' if not b.okundu }}" href="/yapim/{{ b.anahtar }}">{{ b.mesaj }}<small>{{ b.tarih[8:10] }}.{{ b.tarih[5:7] }}.{{ b.tarih[:4] }}</small></a>
+  {% else %}
+    <p>Henüz bildirimin yok. Takip ettiğin bir yapım platforma gelince burada görünecek.</p>
+  {% endfor %}
+</main>
+{% endblock %}

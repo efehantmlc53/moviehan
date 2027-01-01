@@ -1,0 +1,61 @@
+{% extends "taban.html" %}
+{% block baslik %}{{ y.ad }} | MovieHan{% endblock %}
+{% block sinif %}detay-sayfa{% endblock %}
+{% block icerik %}
+  <main class="detay">
+    {% if y.gorsel %}<div class="detay-gorsel" style="background-image: url('https://image.tmdb.org/t/p/original{{ y.gorsel }}')"></div>{% endif %}
+    <div class="detay-yan">
+      {% if y.afis %}
+        <img class="afis" src="https://image.tmdb.org/t/p/w500{{ y.afis }}" alt="{{ y.ad }} afişi">
+      {% else %}
+        <div class="afis"></div>
+      {% endif %}
+    </div>
+
+    <div class="detay-icerik">
+      <h1>{{ y.ad }}</h1>
+      <p class="bilgi">{{ [y.yil, y.sure] | select | join(" · ") }}</p>
+      {% if y.turler %}
+        <div class="secenekler">
+          {% for k in y.turler %}<a href="{{ '/diziler' if y.tur == 'dizi' else '/filmler' }}?kategori={{ k.id }}">{{ k.name }}</a>{% endfor %}
+        </div>
+      {% endif %}
+      {% if y.puan %}<p class="bilgi">TMDB puanı: <b>{{ y.puan }}</b> / 10</p>{% endif %}
+      <p class="konu">{{ y.konu or "Bu yapım için henüz konu bilgisi yok." }}</p>
+
+      <div class="bolum">
+        <h2>Abonelikle nerede izlenir?</h2>
+        {% for p in y.platformlar %}
+          <span class="etiket">{{ p }}</span>
+        {% else %}
+          <span class="etiket bekliyor">Henüz bir platformda görünmüyor</span>
+        {% endfor %}
+      </div>
+
+      {% if y.kiralik %}
+        <div class="bolum">
+          <h2>Kirala ya da satın al</h2>
+          {% for p in y.kiralik %}<span class="etiket bekliyor">{{ p }}</span>{% endfor %}
+        </div>
+      {% endif %}
+
+      {% if y.oyuncular %}
+        <div class="bolum">
+          <h2>Oyuncular</h2>
+          <p>{{ y.oyuncular | join(", ") }}</p>
+        </div>
+      {% endif %}
+
+      <div class="dugmeler">
+        {% if y.tur ~ "-" ~ y.id in liste %}
+          <form method="post" action="/birak/{{ y.tur }}-{{ y.id }}"><button class="ikinci">Listeden çıkar</button></form>
+        {% else %}
+          <form method="post" action="/takip/{{ y.tur }}/{{ y.id }}"><button>Takip et</button></form>
+        {% endif %}
+        {% if y.fragman %}
+          <a class="dugme cam" href="https://www.youtube.com/watch?v={{ y.fragman }}" target="_blank" rel="noopener">Fragmanı izle</a>
+        {% endif %}
+      </div>
+    </div>
+  </main>
+{% endblock %}

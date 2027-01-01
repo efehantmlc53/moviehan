@@ -1,0 +1,54 @@
+{% extends "taban.html" %}
+{% block baslik %}Hesabım | MovieHan{% endblock %}
+{% block icerik %}
+<main class="genis-sayfa">
+  <div class="ust-satir">
+    <h1 class="baslik buyuk">{{ uye.ad }}</h1>
+    {% if uye.yonetici %}<a class="dugme" href="/yonetim">Yönetim paneli</a>{% endif %}
+    <form method="post" action="/cikis"><button class="ikinci">Çıkış yap</button></form>
+  </div>
+  <div class="paneller">
+
+  <section>
+    <h2 class="baslik">Telefon bildirimi</h2>
+    <p class="aciklama">Telefonuna ücretsiz ntfy uygulamasını kur, tahmin edilmesi zor bir konu adı ekle ve aynısını buraya yaz. Kapatmak için kutuyu boş kaydet.</p>
+    <form class="form" method="post" action="/hesap/telefon">
+      <label for="konu">ntfy konu adı</label>
+      <input id="konu" name="konu" value="{{ uye.ntfy_konu }}" autocomplete="off" autocapitalize="none" maxlength="64">
+      <button>Kaydet</button>
+    </form>
+  </section>
+
+  <section>
+    <h2 class="baslik">Şifre değiştir</h2>
+    <form class="form" method="post" action="/hesap/sifre">
+      <label for="eski">Şu anki şifren</label>
+      <input id="eski" name="eski" type="password" autocomplete="current-password" required>
+      <label for="yeni">Yeni şifren (en az 8 karakter)</label>
+      <input id="yeni" name="yeni" type="password" autocomplete="new-password" required minlength="8" maxlength="128">
+      <button>Şifreyi değiştir</button>
+    </form>
+  </section>
+
+  <section>
+    <h2 class="baslik">Kurtarma kodu</h2>
+    <p class="aciklama">{{ "Kodun hazır. Kaybettiysen yenisini oluştur, eskisi geçersiz olur." if uye.kurtarma else "Henüz kodun yok. Oluşturmazsan şifreni unutunca yenileyemezsin." }}</p>
+    <form class="form" method="post" action="/hesap/kurtarma">
+      <label for="kur">Şifren</label>
+      <input id="kur" name="sifre" type="password" autocomplete="current-password" required>
+      <button>{{ "Yeni kod oluştur" if uye.kurtarma else "Kod oluştur" }}</button>
+    </form>
+  </section>
+
+  <section>
+    <h2 class="baslik">Hesabı sil</h2>
+    <p class="aciklama">Listen ve bildirimlerin kalıcı olarak silinir, geri alınamaz.</p>
+    <form class="form" method="post" action="/hesap/sil">
+      <label for="sil">Şifren</label>
+      <input id="sil" name="sifre" type="password" autocomplete="current-password" required>
+      <button class="ikinci">Hesabımı sil</button>
+    </form>
+  </section>
+  </div>
+</main>
+{% endblock %}

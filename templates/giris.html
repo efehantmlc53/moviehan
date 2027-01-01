@@ -1,0 +1,23 @@
+{% extends "taban.html" %}
+{% block baslik %}{{ "Üye ol" if kayit else "Giriş yap" }} | MovieHan{% endblock %}
+{% block icerik %}
+<main class="dar">
+  <h1 class="baslik buyuk">{{ "Üye ol" if kayit else "Giriş yap" }}</h1>
+  <p class="aciklama">Beklediğin yapımları takip et, platforma gelince haber verelim.</p>
+  {% if hata %}<p class="hata" role="alert">{{ hata }}</p>{% endif %}
+  <form class="form" method="post">
+    <label for="ad">Kullanıcı adı</label>
+    <input id="ad" name="ad" value="{{ ad }}" autocomplete="username" autocapitalize="none" required minlength="3" maxlength="20">
+    <label for="sifre">Şifre{{ " (en az 8 karakter)" if kayit }}</label>
+    <input id="sifre" name="sifre" type="password" autocomplete="{{ 'new-password' if kayit else 'current-password' }}" required {% if kayit %}minlength="8"{% endif %} maxlength="128">
+    <button>{{ "Üye ol" if kayit else "Giriş yap" }}</button>
+  </form>
+  {% if kayit %}
+    <p class="aciklama">Üye olunca sana bir kurtarma kodu vereceğiz. Şifreni unutursan onunla yenilersin.</p>
+    <p>Hesabın var mı? <a href="/giris">Giriş yap</a></p>
+  {% else %}
+    <p style="margin-bottom: 12px"><a href="/sifremi-unuttum">Şifremi unuttum</a></p>
+    <p>Hesabın yok mu? <a href="/kayit">Üye ol</a></p>
+  {% endif %}
+</main>
+{% endblock %}

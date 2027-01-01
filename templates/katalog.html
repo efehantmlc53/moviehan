@@ -1,0 +1,34 @@
+{% extends "taban.html" %}
+{% macro baglanti(k, s, n) %}{{ adres }}?{% if k %}kategori={{ k }}&amp;{% endif %}sirala={{ s }}{% if n > 1 %}&amp;sayfa={{ n }}{% endif %}{% endmacro %}
+{% block baslik %}{{ secili.name ~ " " ~ baslik | lower ~ "i" if secili else baslik }} | MovieHan{% endblock %}
+{% block icerik %}
+{% import "parcalar.html" as p with context %}
+{% set kat = secili.id if secili else none %}
+<main>
+  <div class="katalog-ust">
+    <h1 class="baslik buyuk">{{ secili.name ~ " " ~ baslik | lower ~ "i" if secili else baslik }}</h1>
+    <form class="suzgec" action="{{ adres }}">
+      <label>Tür
+        <select name="kategori">
+          <option value="">Tümü</option>
+          {% for k in kategoriler %}<option value="{{ k.id }}" {% if k.id == kat %}selected{% endif %}>{{ k.name }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Sırala
+        <select name="sirala">
+          {% for s, ad in siralama.items() %}<option value="{{ s }}" {% if s == sirala %}selected{% endif %}>{{ ad }}</option>{% endfor %}
+        </select>
+      </label>
+      <noscript><button>Uygula</button></noscript>
+    </form>
+  </div>
+
+  {% if yapimlar %}{{ p.kartlar(yapimlar, "izgara") }}{% else %}<p>Bu seçimde yapım bulunamadı.</p>{% endif %}
+
+  <div class="sayfalar">
+    {% if sayfa > 1 %}<a class="dugme ikinci" href="{{ baglanti(kat, sirala, sayfa - 1) }}">Önceki</a>{% endif %}
+    <span>Sayfa {{ sayfa }}</span>
+    {% if sayfa < son_sayfa %}<a class="dugme" href="{{ baglanti(kat, sirala, sayfa + 1) }}">Sonraki</a>{% endif %}
+  </div>
+</main>
+{% endblock %}

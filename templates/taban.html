@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block baslik %}MovieHan{% endblock %}</title>
+  <link rel="icon" href="{{ surum("simge.svg") }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ surum("stil.css") }}">
+  <link rel="stylesheet" href="{{ surum("oneri.css") }}">
+  <script src="{{ surum("oneri.js") }}" defer></script>
+  <script src="{{ surum("sifre.js") }}" defer></script>
+  <script src="{{ surum("site.js") }}" defer></script>
+</head>
+<body class="{% block sinif %}{% endblock %}">
+  <header class="ust">
+    <a class="logo" href="/">Movie<span>Han</span></a>
+    <nav class="gezinme">
+      {% for adres, ad in [("/filmler", "Filmler"), ("/diziler", "Diziler")] %}
+        <a href="{{ adres }}" {% if request.path == adres %}class="burada" aria-current="page"{% endif %}>{{ ad }}</a>
+      {% endfor %}
+      {% if menu %}
+        <details class="acilir">
+          <summary>Kategoriler</summary>
+          <div class="acilir-panel">
+            {% for ad, adres, turler in menu %}
+              <div>
+                <h2>{{ ad }} türleri</h2>
+                <ul>
+                  {% for k in turler %}<li><a href="{{ adres }}?kategori={{ k.id }}">{{ k.name }}</a></li>{% endfor %}
+                </ul>
+              </div>
+            {% endfor %}
+          </div>
+        </details>
+      {% endif %}
+    </nav>
+    <form class="ara" action="/">
+      <input name="q" value="{{ aranan or '' }}" placeholder="Film ya da dizi ara" aria-label="Film ya da dizi ara" autocomplete="off">
+      <button>Ara</button>
+    </form>
+    <nav class="uyelik">
+      {% if uye %}
+        {% macro uyelik_linki(adres) %}href="{{ adres }}" {% if request.path == adres %}class="burada" aria-current="page"{% endif %}{% endmacro %}
+        <a {{ uyelik_linki("/listem") }}>Listem{% if liste %} <span class="sayi">{{ liste | length }}</span>{% endif %}</a>
+        <a {{ uyelik_linki("/bildirimler") }} aria-label="Bildirimler">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7ZM10 20.5h4"/></svg>
+          <span class="genis-yazi">Bildirimler</span>{% if okunmamis %} <span class="sayi">{{ okunmamis }}</span>{% endif %}
+        </a>
+        <a {{ uyelik_linki("/hesap") }} aria-label="Hesabım">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+          <span class="genis-yazi">{{ uye.ad }}</span>
+        </a>
+      {% else %}
+        <a href="/giris">Giriş yap</a>
+        <a class="dugme" href="/kayit">Üye ol</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  {% for m in get_flashed_messages() %}<p class="mesaj" role="status">{{ m }}</p>{% endfor %}
+
+  {% block icerik %}{% endblock %}
+
+  <footer>Platform verisi: JustWatch. Film ve dizi bilgisi: TMDB. Bu site TMDB API'sini kullanır, TMDB tarafından onaylanmamıştır.</footer>
+</body>
+</html>

@@ -1,0 +1,35 @@
+{% macro kart(anahtar, y, yatay=false) %}
+  <a class="kart" href="/yapim/{{ anahtar }}">
+    {% if yatay %}
+      {% if y.genis or y.afis %}
+        <img class="afis genis" src="https://image.tmdb.org/t/p/{{ "w780" if y.genis else "w500" }}{{ y.genis or y.afis }}" alt="" loading="lazy">
+      {% else %}
+        <div class="afis genis"></div>
+      {% endif %}
+    {% elif y.afis %}
+      <img class="afis" src="https://image.tmdb.org/t/p/w342{{ y.afis }}" alt="" loading="lazy">
+    {% else %}
+      <div class="afis"></div>
+    {% endif %}
+    <h2>{{ y.ad }} <span>{{ y.yil }}{{ " · Dizi" if y.tur == "dizi" }}</span></h2>
+  </a>
+{% endmacro %}
+
+{% macro takip_dugmesi(tur, id) %}
+  {% if tur ~ "-" ~ id in liste %}
+    <span class="etiket bekliyor">Listende</span>
+  {% else %}
+    <form method="post" action="/takip/{{ tur }}/{{ id }}"><button>Takip et</button></form>
+  {% endif %}
+{% endmacro %}
+
+{% macro kartlar(yapimlar, duzen) %}
+  <div class="{{ duzen }}">
+    {% for y in yapimlar %}
+      <article>
+        {{ kart(y.tur ~ "-" ~ y.id, y, duzen == "sira") }}
+        {{ takip_dugmesi(y.tur, y.id) }}
+      </article>
+    {% endfor %}
+  </div>
+{% endmacro %}

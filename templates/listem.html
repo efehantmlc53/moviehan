@@ -1,0 +1,25 @@
+{% extends "taban.html" %}
+{% block baslik %}Listem | MovieHan{% endblock %}
+{% block icerik %}
+{% import "parcalar.html" as p with context %}
+<main>
+  <h1 class="baslik buyuk">Takip listem</h1>
+  {% if liste %}
+    <div class="izgara">
+      {% for anahtar, y in liste.items() %}
+        <article>
+          {{ p.kart(anahtar, y) }}
+          {% for ad in y.platformlar %}
+            <span class="etiket">{{ ad }}</span>
+          {% else %}
+            <span class="etiket bekliyor">Bekleniyor</span>
+          {% endfor %}
+          <form method="post" action="/birak/{{ anahtar }}"><button class="ikinci">Listeden çıkar</button></form>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p>Listen boş. <a href="/filmler">Filmlere</a> ya da <a href="/diziler">dizilere</a> göz at, beklediğini takip et.</p>
+  {% endif %}
+</main>
+{% endblock %}

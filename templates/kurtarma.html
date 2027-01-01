@@ -1,0 +1,10 @@
+{% extends "taban.html" %}
+{% block baslik %}Kurtarma kodun | MovieHan{% endblock %}
+{% block icerik %}
+<main class="dar">
+  <h1 class="baslik buyuk">Kurtarma kodun</h1>
+  <p class="aciklama">Şifreni unutursan bu kodla yenisini belirlersin. <b>Kod yalnızca şimdi gösteriliyor.</b> Kopyala, notlarına ya da şifre uygulamana kaydet. Kimseyle paylaşma.</p>
+  <p class="kod">{{ kod }}</p>
+  <a class="dugme" href="{{ sonra }}">Kaydettim, devam et</a>
+</main>
+{% endblock %}

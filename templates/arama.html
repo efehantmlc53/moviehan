@@ -1,0 +1,16 @@
+{% extends "taban.html" %}
+{% block baslik %}{{ aranan }} | MovieHan{% endblock %}
+{% block icerik %}
+{% import "parcalar.html" as p with context %}
+<main>
+  <h1 class="baslik">"{{ aranan }}" sonuçları</h1>
+  {% if sonuclar %}
+    {{ p.kartlar(sonuclar, "izgara") }}
+  {% else %}
+    <p>Sonuç bulunamadı. Adını farklı yazmayı dene ya da <a href="/filmler">filmlere</a> ve <a href="/diziler">dizilere</a> göz at.</p>
+  {% endif %}
+</main>
+<script>
+  if (performance.getEntriesByType("navigation")[0]?.type === "reload") location.replace("/");
+</script>
+{% endblock %}
